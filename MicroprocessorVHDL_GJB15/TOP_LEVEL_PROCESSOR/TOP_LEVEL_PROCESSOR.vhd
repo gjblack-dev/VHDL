@@ -1,0 +1,147 @@
+ LIBRARY IEEE;
+USE IEEE.STD_LOGIC_1164.ALL;
+USE ieee.numeric_std.ALL;
+
+ENTITY TOP_LEVEL_PROCESSOR is
+PORT(
+	CLK : IN STD_LOGIC;
+	RESET : IN STD_LOGIC;
+	R16  : OUT STD_LOGIC_VECTOR(15 downto 0);
+	R17  : OUT STD_LOGIC_VECTOR(15 downto 0);
+	R18  : OUT STD_LOGIC_VECTOR(15 downto 0);
+	R19  : OUT STD_LOGIC_VECTOR(15 downto 0);
+	RAM25_OUT : OUT STD_LOGIC_VECTOR(15 downto 0);
+	INSTR_MON : OUT STD_LOGIC_VECTOR(15 downto 0); -- monitor before IR
+	PC_MON  : OUT STD_LOGIC_VECTOR(15 downto 0);
+	SEG_OUT1 : OUT STD_LOGIC_VECTOR(1 to 7);
+	SEG_OUT2 : OUT STD_LOGIC_VECTOR(1 to 7);
+	SEG_OUT3 : OUT STD_LOGIC_VECTOR(1 to 7);
+	SEG_OUT4 : OUT STD_LOGIC_VECTOR(1 to 7);
+	SEG_OUT5 : OUT STD_LOGIC_VECTOR(1 to 7);
+	SEG_OUT6 : OUT STD_LOGIC_VECTOR(1 to 7)
+);
+
+
+END TOP_LEVEL_PROCESSOR;
+
+
+architecture behavior of TOP_LEVEL_PROCESSOR is
+
+--SIGNALS
+	SIGNAL BRANCH : STD_LOGIC;
+	SIGNAL OFF : STD_LOGIC_VECTOR(7 downto 0);
+	SIGNAL INSTRUCTIONS_FINAL : STD_LOGIC_VECTOR(15 downto 0);
+   SIGNAL INSTRUCTIONS_UN : STD_LOGIC_VECTOR(15 downto 0);
+	SIGNAL REG16 : STD_LOGIC_VECTOR(15 downto 0);
+	SIGNAL REG17 : STD_LOGIC_VECTOR(15 downto 0);
+	SIGNAL REG18 : STD_LOGIC_VECTOR(15 downto 0);
+	SIGNAL RAM25 : STD_LOGIC_VECTOR(15 downto 0);
+
+
+
+
+--COMPONENTS
+COMPONENT FETCHING_STAGE
+PORT(
+		CLK    			 : IN STD_LOGIC;
+		RESET  			 : IN STD_LOGIC;
+		BR_EN 			 : IN STD_LOGIC;
+		FETCH 			 : IN STD_LOGIC;
+		OFFSET			 : IN STD_LOGIC_VECTOR(7 downto 0);
+		INSTRUCTION_OUT : OUT STD_LOGIC_VECTOR(15 downto 0); -- Monitor after  IR
+		INSTRUCTION_MON : OUT STD_LOGIC_VECTOR(15 downto 0); -- monitor before IR
+		PC_OUT_MONITOR  : OUT STD_LOGIC_VECTOR(15 downto 0)  
+	);
+
+END COMPONENT;
+
+COMPONENT EXECUTION_STAGE
+PORT(
+	CLK : IN STD_LOGIC;
+	RESET : IN STD_LOGIC;
+	INSTRUCTION :IN STD_LOGIC_VECTOR(15 downto 0);
+	BR : OUT STD_LOGIC;
+	OFFSET : OUT STD_LOGIC_VECTOR(7 downto 0);
+--	WRITE_TO_RF : OUT STD_LOGIC;
+--	ALU_F_OUT : OUT STD_LOGIC_VECTOR(15 downto 0);
+--	Z_MON : OUT STD_LOGIC;
+--	REG1  : OUT STD_LOGIC_VECTOR(4 downto 0);
+--	REG2: OUT STD_LOGIC_VECTOR(4 downto 0);
+--	DST : OUT STD_LOGIC_VECTOR(4 downto 0);
+--	OP_CODE : OUT STD_LOGIC_VECTOR(3 downto 0);
+--	IMM_VAL : OUT STD_LOGIC_VECTOR(15 downto 0);
+--	REG1_MON : OUT STD_LOGIC_VECTOR(15 downto 0);
+--	REG2_MON : OUT STD_LOGIC_VECTOR(15 downto 0);
+	R16_MON : OUT STD_LOGIC_VECTOR(15 downto 0);
+	R17_MON : OUT STD_LOGIC_VECTOR(15 downto 0);
+	R18_MON : OUT STD_LOGIC_VECTOR(15 downto 0);
+	R19_MON : OUT STD_LOGIC_VECTOR(15 downto 0);
+	RAM25_MON : OUT STD_LOGIC_VECTOR(15 downto 0)
+);
+
+END COMPONENT;
+
+
+	-- hex display
+	COMPONENT hex_display
+	 PORT (bin: IN STD_LOGIC_VECTOR(3 DOWNTO 0);
+          leds: OUT STD_LOGIC_VECTOR(1 TO 7));
+	end COMPONENT;
+
+BEGIN
+
+	--PORT MAPS
+	
+	FETCH: FETCHING_STAGE
+	PORT MAP (
+		CLK =>  CLK,			
+		RESET  => RESET, 				
+		BR_EN =>  BRANCH,			
+		FETCH => '0',			
+		OFFSET	=> OFF ,			 
+		INSTRUCTION_OUT => INSTRUCTIONS_FINAL,
+		INSTRUCTION_MON =>  INSTRUCTIONS_UN,	
+    	PC_OUT_MONITOR => PC_MON 	 
+	);
+	
+	
+	EXECUTION: EXECUTION_STAGE
+	PORT MAP(
+	CLK => CLK,
+	RESET => RESET,
+	INSTRUCTION => INSTRUCTIONS_FINAL,
+	BR => BRANCH,
+	OFFSET => OFF,
+--	WRITE_TO_RF=> ,
+--	ALU_F_OUT => ,
+--	Z_MON => ,
+--	REG1 => ,
+--	REG2=> ,
+--	DST => ,
+--	OP_CODE => ,
+--	IMM_VAL => ,
+--	REG1_MON => ,
+--	REG2_MON=> ,
+	R16_MON => REG16,
+	R17_MON => REG17,
+	R18_MON => REG18,
+	R19_MON => R19,
+	RAM25_MON => RAM25
+	);
+	
+	-- Hex_display mapping for lower byte of R16, R17, and R18.
+	R16_Display_Upper: hex_display PORT MAP(bin => RAM25(7 downto 4), leds => SEG_OUT1);
+	R16_Display_Lower: hex_display PORT MAP(bin => RAM25(3 downto 0), leds => SEG_OUT2);
+	R17_Display_Upper: hex_display PORT MAP(bin => REG17(7 downto 4), leds => SEG_OUT3);
+	R17_Display_Lower: hex_display PORT MAP(bin => REG17(3 downto 0), leds => SEG_OUT4);
+	R18_Display_Upper: hex_display PORT MAP(bin => REG18(7 downto 4), leds => SEG_OUT5);
+	R18_Display_Lower: hex_display PORT MAP(bin => REG18(3 downto 0), leds => SEG_OUT6);
+	
+	-- SIM/debugging
+	R16 <= REG16;
+	R17 <= REG17;
+	R18 <= REG18;
+	INSTR_MON <= INSTRUCTIONS_FINAL;
+	RAM25_OUT <= RAM25;
+
+end behavior;

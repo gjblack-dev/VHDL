@@ -1,0 +1,19 @@
+LIBRARY IEEE;
+USE IEEE.STD_LOGIC_1164.ALL;
+USE ieee.numeric_std.ALL;
+
+ENTITY TOP_LEVEL_PROCESSOR is
+PORT(
+	CLK : IN STD_LOGIC;
+	RESET : IN STD_LOGIC;
+);
+
+
+END TOP_LEVEL_PROCESSOR;
+
+
+architecture behavior of TOP_LEVEL_PROCESSOR is
+
+
+
+end behavior;

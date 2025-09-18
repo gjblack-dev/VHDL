@@ -1,0 +1,247 @@
+LIBRARY IEEE;
+USE IEEE.STD_LOGIC_1164.ALL;
+USE ieee.numeric_std.ALL;
+
+Entity EXECUTION_STAGE is
+PORT(
+	CLK : IN STD_LOGIC;
+	RESET : IN STD_LOGIC;
+	INSTRUCTION :IN STD_LOGIC_VECTOR(15 downto 0);
+	BR : OUT STD_LOGIC;
+--	TRIP_MUX_SEL : OUT STD_LOGIC_VECTOR( 1 downto 0);
+	OFFSET : OUT STD_LOGIC_VECTOR(7 downto 0);
+--	RAM_ADDRESS : OUT STD_LOGIC_VECTOR(7 downto 0);
+--	RAM_DATA_OUT : OUT STD_LOGIC_VECTOR(15 downto 0);
+--	WRITE_TO_RF : OUT STD_LOGIC;
+--	ALU_F_OUT : OUT STD_LOGIC_VECTOR(15 downto 0);
+--	Z_MON : OUT STD_LOGIC;
+--	MEM_WR_OUT : OUT STD_LOGIC;
+--	DST : OUT STD_LOGIC_VECTOR(4 downto 0);
+--	OP_CODE : OUT STD_LOGIC_VECTOR(3 downto 0);
+--	IMM_VAL : OUT STD_LOGIC_VECTOR(15 downto 0);
+	R16_MON : OUT STD_LOGIC_VECTOR(15 downto 0);
+	R17_MON : OUT STD_LOGIC_VECTOR(15 downto 0);
+	R18_MON : OUT STD_LOGIC_VECTOR(15 downto 0);
+	R19_MON : OUT STD_LOGIC_VECTOR(15 downto 0);
+--	MEM_DATA_OUT_MON : OUT STD_LOGIC_VECTOR(15 downto 0);
+--	DATA_TO_RF_MON : OUT STD_LOGIC_VECTOR(15 downto 0);
+	RAM25_MON : OUT STD_LOGIC_VECTOR(15 downto 0)
+);
+END EXECUTION_STAGE;
+
+
+ARCHITECTURE behavior of EXECUTION_STAGE is
+		--signals
+		SIGNAL MEM_DATA_O : STD_LOGIC_VECTOR(15 downto 0);
+		SIGNAL MEM_DATA_OUT_FAKE : STD_LOGIC_VECTOR(15 downto 0);
+		SIGNAL MUX_DATA_OUT : STD_LOGIC_VECTOR(15 downto 0);
+		SIGNAL TO_ALU_A : STD_LOGIC_VECTOR(15 downto 0);
+		SIGNAL MEM_DATA_I : STD_LOGIC_VECTOR(15 downto 0);
+		SIGNAL DATA1: STD_LOGIC_VECTOR(15 downto 0);
+		SIGNAL DATA2: STD_LOGIC_VECTOR(15 downto 0);
+		SIGNAL DATA_TO_RF: STD_LOGIC_VECTOR(15 downto 0);
+		SIGNAL F : STD_LOGIC_VECTOR(15 downto 0);
+		SIGNAL SRC_REG1 : STD_LOGIC_VECTOR(4 downto 0);
+		SIGNAL SRC_REG2 : STD_LOGIC_VECTOR(4 downto 0);
+		SIGNAL SRC_REG3 : STD_LOGIC_VECTOR(4 downto 0);
+		SIGNAL DESTINATION_REG : STD_LOGIC_VECTOR(4 downto 0);
+		SIGNAL OP : STD_LOGIC_VECTOR(3 downto 0);
+		SIGNAL ADDRESS : STD_LOGIC_VECTOR(7 downto 0);
+		SIGNAL BR_OFFSET : STD_LOGIC_VECTOR(7 downto 0);
+		SIGNAL IMMEDIATE : STD_LOGIC_VECTOR(7 downto 0);
+		SIGNAL WR_TO_RF : STD_LOGIC;
+		SIGNAL MEM_RD : STD_LOGIC;
+		SIGNAL MEM_WR : STD_LOGIC;
+		SIGNAL Z_FLAG : STD_LOGIC;
+		SIGNAL Z_TO_DECODE : STD_LOGIC;
+		SIGNAL BRANCH : STD_LOGIC;
+		SIGNAL UP: STD_LOGIC;
+		SIGNAL SEL: STD_LOGIC_VECTOR(1 downto 0);
+		
+		
+		--components
+		
+		COMPONENT ALU_16_bits
+		PORT(
+		OPCODE : IN STD_LOGIC_VECTOR(3 downto 0);
+		A, B : IN STD_LOGIC_VECTOR(15 downto 0);
+		R : OUT STD_LOGIC_VECTOR(15 downto 0);
+		C, Z, N, V : OUT STD_LOGIC
+		);
+		END COMPONENT;
+		
+		
+		COMPONENT TEST_CONTROL 
+		PORT(
+		INSTRUCTION : IN STD_LOGIC_VECTOR(15 downto 0);
+		MEM_DATA_IN : IN STD_LOGIC_VECTOR(15 downto 0);
+		Z_FLAG_IN : IN STD_LOGIC;
+		MEM_DATA_OUT :OUT STD_LOGIC_VECTOR(15 downto 0);
+		SRC_REG_1 : OUT STD_LOGIC_VECTOR(4 downto 0);
+		SRC_REG_2 : OUT STD_LOGIC_VECTOR(4 downto 0);
+		DST_REG : OUT STD_LOGIC_VECTOR(4 downto 0);
+		ALU_OP : OUT STD_LOGIC_VECTOR(3 downto 0);
+		ADDR_OUT : OUT STD_LOGIC_VECTOR(7 downto 0);
+		OFFSET : OUT STD_LOGIC_VECTOR(7 downto 0);
+		IMMEDIATE_OUT:  OUT STD_LOGIC_VECTOR(7 downto 0);
+		WR_EN : OUT  STD_LOGIC;
+		MEM_READ : OUT STD_LOGIC;
+		MEM_WRITE : OUT STD_LOGIC;
+		BR_EN : OUT STD_LOGIC;
+		WR_DATA_SEL : OUT STD_LOGIC_VECTOR(1 downto 0);
+		UPDATE_FLAG : OUT STD_LOGIC
+		);
+		END COMPONENT;
+		
+		
+		
+		COMPONENT register_file
+		PORT(
+				CLK 			: IN STD_LOGIC;
+				RESET			: IN STD_LOGIC;
+				WR_EN 		: IN STD_LOGIC;
+				RD_ADDR1		: IN STD_LOGIC_VECTOR(4 downto 0);
+				RD_ADDR2 	: IN STD_LOGIC_VECTOR(4 downto 0);
+				WR_ADDR 		: IN STD_LOGIC_VECTOR(4 downto 0);
+				WR_DATA		: IN STD_LOGIC_VECTOR(15 downto 0);
+				RD_DATA1 	: OUT STD_LOGIC_VECTOR(15 downto 0);
+				RD_DATA2    : OUT STD_LOGIC_VECTOR(15 downto 0);  
+				R16  			: OUT STD_LOGIC_VECTOR(15 DOWNTO 0); 
+				R17  			: OUT STD_LOGIC_VECTOR(15 DOWNTO 0); 
+				R18  			: OUT STD_LOGIC_VECTOR(15 DOWNTO 0);
+				R19  			: OUT STD_LOGIC_VECTOR(15 DOWNTO 0)
+		);
+		END COMPONENT;
+		
+		
+		COMPONENT SREG
+		PORT(
+        CLK       : IN  STD_LOGIC;
+        RESET     : IN  STD_LOGIC;
+        UPDATE    : IN  STD_LOGIC;
+        Z_IN      : IN  STD_LOGIC;
+        Z_OUT     : OUT STD_LOGIC
+    );
+		END COMPONENT;
+		
+		COMPONENT TEST_MEMORY
+		PORT(
+			CLK : IN  STD_LOGIC;
+			MEM_WR : IN STD_LOGIC;
+			ADDRESS : IN STD_LOGIC_VECTOR(7 downto 0);
+			DATA_IN : IN STD_LOGIC_VECTOR(15 downto 0);
+			DATA_AT_POS25 : OUT STD_LOGIC_VECTOR(15 downto 0);
+			DATA_OUT : OUT STD_LOGIC_VECTOR(15 downto 0)
+			);
+		END COMPONENT;
+
+		BEGIN
+		
+		
+		
+			-- PORT Mapping
+			
+			STATUS: SREG
+			PORT MAP(
+				CLK  =>  CLK,    
+				RESET =>  RESET,   
+				UPDATE =>  UP,
+				Z_IN   => Z_FLAG,    
+				Z_OUT =>  Z_TO_DECODE   
+			);
+			
+			RF: register_file
+			PORT MAP(
+					CLK => CLK,
+					RESET => RESET,
+					WR_EN => WR_TO_RF,
+					RD_ADDR1 => SRC_REG1,
+					RD_ADDR2 => SRC_REG2,
+					WR_ADDR => DESTINATION_REG,
+					WR_DATA => DATA_TO_RF,
+					RD_DATA1 => DATA1,
+					RD_DATA2 => DATA2,
+					R16 => R16_MON,
+					R17 => R17_MON,
+					R18 => R18_MON,
+					R19 => R19_MON	
+			);
+			
+			DECODER: TEST_CONTROL
+			PORT MAP(
+			INSTRUCTION => INSTRUCTION,
+			MEM_DATA_IN => F,
+			Z_FLAG_IN => Z_TO_DECODE,
+			MEM_DATA_OUT => MEM_DATA_OUT_FAKE,
+			SRC_REG_1 => SRC_REG1,
+			SRC_REG_2 => SRC_REG2,
+			DST_REG =>  DESTINATION_REG,
+			ALU_OP => OP,
+			ADDR_OUT => ADDRESS,
+			OFFSET => BR_OFFSET,
+			IMMEDIATE_OUT=> IMMEDIATE,
+			WR_EN => WR_TO_RF,
+			MEM_READ => MEM_RD,
+			MEM_WRITE => MEM_WR,
+			BR_EN =>	BRANCH,
+			WR_DATA_SEL => SEL, 
+			UPDATE_FLAG => UP
+			);
+
+			
+			ALU: ALU_16_bits
+			PORT MAP(
+			OPCODE => OP,
+			A => MUX_DATA_OUT,
+			B => DATA2,
+			R => F,
+			Z	=> Z_FLAG
+			);
+			
+			RAM: TEST_MEMORY 
+			PORT MAP(CLK => CLK,
+					   MEM_WR => MEM_WR,
+					   ADDRESS => ADDRESS,
+						DATA_IN => MUX_DATA_OUT,
+						DATA_AT_POS25 => RAM25_MON,
+						DATA_OUT => MEM_DATA_O 			
+			);
+			
+		process(SEL, F, IMMEDIATE, MEM_DATA_O)
+			begin
+			case SEL is
+        when "00" =>
+            DATA_TO_RF <= F;
+
+        when "01" =>
+            DATA_TO_RF <= x"00" & IMMEDIATE;  -- Zero-extend immediate
+
+        when "10" =>
+            DATA_TO_RF <= MEM_DATA_O;
+
+        when others =>
+            DATA_TO_RF <= (others => '0');
+			end case;
+		end process;
+		
+		MUX_DATA_OUT <= MEM_DATA_I when mem_wr = '1' else TO_ALU_A;
+
+			MEM_DATA_I <= DATA1;
+			TO_ALU_A <= DATA1;
+--			Z_MON <= Z_TO_DECODE;
+--			ALU_F_OUT <= F;
+--			IMM_VAL <= x"00" & IMMEDIATE;
+--			DST <= DESTINATION_REG;
+--			OP_CODE <= OP;
+--			WRITE_TO_RF <= WR_TO_RF;
+			BR <= BRANCH;
+			OFFSET <= BR_OFFSET;
+--			RAM_ADDRESS <= ADDRESS;
+--			RAM_DATA_OUT <= MUX_DATA_OUT;
+--			MEM_WR_OUT <= MEM_WR;
+--			MEM_DATA_OUT_MON <= MEM_DATA_O;
+--			TRIP_MUX_SEL <= SEL;
+--			DATA_TO_RF_MON <= DATA_TO_RF;
+
+
+END behavior;

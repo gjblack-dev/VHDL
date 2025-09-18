@@ -1,0 +1,107 @@
+m255
+K4
+z2
+!s11e vcom 2020.1 2020.02, Feb 28 2020
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dC:/Users/Gabriel/Desktop/Coding/VHDL/TOP_LEVEL_PROCESSOR/simulation/qsim
+Etop_level_processor
+Z1 w1744576771
+Z2 DPx8 cyclonev 18 cyclonev_atom_pack 0 22 3HQPc5MVbmOPN?>a5EBYj2
+Z3 DPx8 cyclonev 19 cyclonev_components 0 22 jZ]H46BQLgIP5mfRTO`3B1
+Z4 DPx12 altera_lnsim 23 altera_lnsim_components 0 22 ^Ch;U@;bMk1;>A2B<UV`k2
+Z5 DPx4 ieee 16 vital_primitives 0 22 G>kiXP8Q9dRClKfK1Zn7j1
+Z6 DPx6 altera 11 dffeas_pack 0 22 dc5N=DKXMMTVYdUQ@D3FA2
+Z7 DPx4 ieee 12 vital_timing 0 22 J>EBealN09f8GzldA[z2>3
+Z8 DPx3 std 6 textio 0 22 zE1`LPoLg^DX3Oz^4Fj1K3
+Z9 DPx4 ieee 14 std_logic_1164 0 22 cVAk:aDinOX8^VGI1ekP<3
+Z10 DPx6 altera 28 altera_primitives_components 0 22 ca:ehlQAg4;_gVV:^8MAg3
+!i122 20
+R0
+Z11 8TOP_LEVEL_PROCESSOR.vho
+Z12 FTOP_LEVEL_PROCESSOR.vho
+l0
+L39 1
+V`LWV5aLj_>ba?z0;h1Y7@0
+!s100 f=<]1G7EA@ZeVOS@jBC@`1
+Z13 OV;C;2020.1;71
+32
+Z14 !s110 1744576771
+!i10b 1
+Z15 !s108 1744576771.000000
+Z16 !s90 -work|work|TOP_LEVEL_PROCESSOR.vho|
+Z17 !s107 TOP_LEVEL_PROCESSOR.vho|
+!i113 1
+Z18 o-work work
+Z19 tExplicit 1 CvgOpt 0
+Astructure
+R2
+R3
+R4
+R5
+R6
+R7
+R8
+R9
+R10
+DEx4 work 19 top_level_processor 0 22 `LWV5aLj_>ba?z0;h1Y7@0
+!i122 20
+l2128
+L218 24250
+VnUP0W[EVmMDNcCA?7MJ5d3
+!s100 25NVocdeIc7U^3C[nH7Fk3
+R13
+32
+R14
+!i10b 1
+R15
+R16
+R17
+!i113 1
+R18
+R19
+Etop_level_processor_vhd_vec_tst
+Z20 w1744576770
+R8
+R9
+!i122 21
+R0
+Z21 8Waveform.vwf.vht
+Z22 FWaveform.vwf.vht
+l0
+L32 1
+VW5:HjQWW5Qcj@hVa@c;[K3
+!s100 hTi4=Zkfaz=6kBDi3aMKL1
+R13
+32
+Z23 !s110 1744576772
+!i10b 1
+Z24 !s108 1744576772.000000
+Z25 !s90 -work|work|Waveform.vwf.vht|
+Z26 !s107 Waveform.vwf.vht|
+!i113 1
+R18
+R19
+Atop_level_processor_arch
+R8
+R9
+Z27 DEx4 work 31 top_level_processor_vhd_vec_tst 0 22 W5:HjQWW5Qcj@hVa@c;[K3
+!i122 21
+l71
+Z28 L34 77
+Z29 Vd6UZ>:hBU`gacFnA[NU2f1
+Z30 !s100 MJoA@c7a764EgQ1oQmRLF3
+R13
+32
+R23
+!i10b 1
+R24
+R25
+R26
+!i113 1
+R18
+R19
