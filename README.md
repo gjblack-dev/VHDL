@@ -54,7 +54,4 @@ This project is a fully custom **16-bit microprocessor** designed and implemente
 
 ---
 
-## 📷 Demo
-> Example test: Store R17 into memory address `0x25` after arithmetic and branch execution.
 
----
